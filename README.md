@@ -14,7 +14,7 @@ ELE (Event Logic Engine) is a local-first, multi-LLM collaboration platform. Use
 ## Quick start
 
 ```bash
-git clone <your-repository-url>
+git clone <github-repository-url>
 cd ele-llm
 bash launcher.sh
 ```
