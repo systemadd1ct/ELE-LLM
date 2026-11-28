@@ -1,0 +1,29 @@
+name: Tests
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements.txt pytest
+      - run: bash -n launcher.sh
+      - run: python -m pytest tests
+      - run: node --test tests/*.test.js
+      - name: Install SearXNG from a Git-free source archive
+        run: |
+          archive_dir=$(mktemp -d)
+          git archive HEAD searxng | tar -x -C "$archive_dir"
+          python -m venv "$archive_dir/venv"
+          "$archive_dir/venv/bin/python" -m pip install --upgrade pip setuptools wheel
+          "$archive_dir/venv/bin/python" -m pip install --no-build-isolation --config-settings editable_mode=compat -e "$archive_dir/searxng"
+          "$archive_dir/venv/bin/python" -c 'from searx.version import VERSION_TAG; assert VERSION_TAG.endswith("+ele.bundle")'
+          test -x "$archive_dir/venv/bin/searxng-run"

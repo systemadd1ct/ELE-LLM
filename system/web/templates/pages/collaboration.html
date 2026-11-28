@@ -1,0 +1,121 @@
+{# Copyright (c) 2026 Michael Trejo | SPDX-License-Identifier: MIT #}
+<div id="collaboration-page" class="page-content active">
+ <div class="ele-team-workspace">
+  <header class="ele-team-bar">
+   <div class="ele-team-summary"><strong>Participants <span id="collective-team-count" class="collective-team-count">0</span></strong><div id="selected-models-container" class="selected-models"></div></div>
+   <div class="ele-team-tools"><button type="button" id="edit-team-btn" class="btn btn-secondary btn-sm" onclick="openTeamDialog()" aria-haspopup="dialog"><i class="fas fa-users"></i> Assemble team</button><button type="button" class="btn btn-secondary btn-sm" onclick="openCollaborationAudio()" aria-haspopup="dialog"><i class="fas fa-volume-up"></i> Voices</button><button type="button" class="btn btn-secondary btn-sm" onclick="openDiscussionDialog()" aria-haspopup="dialog"><i class="fas fa-sliders-h"></i> Protocol</button></div>
+  </header>
+  <div class="output-content scrollbar-custom" id="output" role="log" aria-live="off"><div id="output-placeholder" class="ele-team-welcome collective-welcome">
+ <div class="collective-orbit" aria-hidden="true"><svg viewBox="0 0 240 170" fill="none"><defs><radialGradient id="ele-glow"><stop stop-color="currentColor" stop-opacity=".17"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs><ellipse cx="120" cy="84" rx="115" ry="80" fill="url(#ele-glow)"/><ellipse cx="120" cy="84" rx="82" ry="42" stroke="currentColor" stroke-opacity=".33" transform="rotate(-28 120 84)"/><ellipse cx="120" cy="84" rx="82" ry="42" stroke="currentColor" stroke-opacity=".33" transform="rotate(28 120 84)"/><ellipse cx="120" cy="84" rx="82" ry="66" stroke="currentColor" stroke-opacity=".15" stroke-dasharray="3 6"/><path d="M120 45 154 64v40l-34 20-34-20V64l34-19Z M120 45v39m34-20-34 20-34-20m34 20v40M86 104l34-20 34 20" stroke="currentColor" stroke-width="1.4"/><circle cx="120" cy="84" r="5" fill="currentColor"/><circle cx="52" cy="55" r="6" fill="currentColor"/><circle cx="188" cy="55" r="6" fill="#977cdf"/><circle cx="120" cy="149" r="6" fill="#4cb995"/></svg></div>
+ <span class="collective-kicker">THE ROUNDTABLE</span><h2>One objective.<br><em>Many minds.</em></h2><p>Bring independent models together to question, reason, disagree and build a conclusion together.</p>
+ <div class="collective-quickstarts" aria-label="Discussion templates"><button onclick="useDeliberationTemplate('debate')"><i class="fas fa-comments"></i><span><strong>Debate an idea</strong><small>Explore opposing perspectives</small></span><span>↗</span></button><button onclick="useDeliberationTemplate('solve')"><i class="fas fa-lightbulb"></i><span><strong>Solve a problem</strong><small>Combine and verify solutions</small></span><span>↗</span></button><button onclick="useDeliberationTemplate('review')"><i class="fas fa-check-double"></i><span><strong>Challenge a conclusion</strong><small>Find gaps and contradictions</small></span><span>↗</span></button></div>
+ <button class="btn btn-secondary collective-assemble" onclick="openTeamDialog()"><i class="fas fa-users"></i> Assemble your team</button></div></div>
+  <footer class="ele-team-composer-wrap"><div class="collective-objective" id="collective-objective" hidden><span>OBJECTIVE</span><strong id="collective-objective-text"></strong><button class="btn btn-secondary btn-sm" onclick="exportLiveDiscussion()" title="Export the visible transcript"><i class="fas fa-download"></i> Export</button></div>
+   <div class="ele-team-status"><span id="ele-discussion-state" class="ele-discussion-state">Ready to start</span><span id="thought-count" hidden>0 thoughts generated</span><span id="collab-audio-status" role="status"></span><span id="human-turn-indicator" style="display:none">Your turn to respond</span><span class="ele-team-spacer"></span><button type="button" id="ele-stop-audio" class="btn btn-secondary btn-sm" onclick="stopCollaborationAudio()" title="Stop speech only"><span aria-hidden="true">■</span> Stop audio</button><button type="button" id="conclude-btn" class="btn btn-secondary btn-sm" onclick="concludeCollaboration()" disabled>Conclude</button><button id="stop-btn" class="btn btn-danger btn-sm" onclick="stopCollaboration()" disabled>Stop</button><button id="clear-btn" class="btn btn-secondary btn-sm collective-clear" onclick="startNewDeliberation()">New discussion</button></div>
+   <div class="ele-team-composer"><label for="problem" id="input-title" class="ele-visually-hidden">Message your team</label><textarea id="problem" rows="2" placeholder="What should your team investigate?"></textarea><div class="ele-team-composer-actions"><button class="btn btn-secondary btn-sm collective-research-button" onclick="openResearchDialog()" type="button"><span aria-hidden="true">⌕</span> Evidence</button><span>Enter to convene · Shift+Enter for a new line</span><button id="start-btn" class="btn btn-primary" onclick="startCollaboration()" aria-label="Start collaboration"><i class="fas fa-arrow-up"></i> Convene</button><button id="human-send-btn" class="btn btn-primary" style="display:none" onclick="sendHumanResponse()" disabled>Send guidance</button></div></div>
+  </footer>
+ </div>
+ <dialog id="ele-team-dialog" class="ele-collab-audio-dialog ele-team-dialog"><div class="ele-collab-dialog-top"><div><h2>Configure your team</h2><p>Choose the participants for your next discussion.</p></div><button class="ele-collab-close" onclick="this.closest('dialog').close()" aria-label="Close">×</button></div><div class="ele-team-presets"><label>Saved teams<select id="ele-team-presets" onchange="restoreTeamPreset(this.value)"><option value="">Choose a saved team</option></select></label><input type="text" id="ele-team-name" placeholder="Team name" aria-label="Name for new saved team"><button class="btn btn-secondary btn-sm" onclick="saveTeamPreset()">Save team</button><button class="btn btn-secondary btn-sm" onclick="deleteTeamPreset()">Delete</button></div><input type="search" id="ele-team-search" placeholder="Search available models" aria-label="Search available models" oninput="filterTeamModels(this.value)">        <div class="card models-section" style="display: block;">
+            <div class="card-header">
+                <h2 class="card-title"><i class="fas fa-clipboard-user"></i> Model library</h2>
+                <div class="ele-collab-header-actions"><div id="selected-count" class="text-accent">0 selected</div></div>
+            </div>
+            
+            <!-- Model Type Tabs -->
+            <div class="model-tabs" style="display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">
+                <button class="model-tab-btn active" data-model-tab="local" onclick="switchModelTab('local')">
+                    <i class="fas fa-download"></i> Local Models
+                    <span id="local-model-count" class="model-count-badge">0</span>
+                </button>
+                <button class="model-tab-btn" data-model-tab="cloud" onclick="switchModelTab('cloud')">
+                    <i class="fas fa-globe"></i> Cloud Models
+                    <span id="cloud-model-count" class="model-count-badge">0</span>
+                </button>
+            </div>
+            
+            <!-- Select All / Deselect All Buttons -->
+            <div class="model-selection-controls" style="display: flex; gap: 8px; margin-bottom: 12px;">
+                <button class="btn btn-secondary btn-sm" onclick="selectAllModels()" style="padding: 8px 16px; font-size: 0.85rem;">
+                    <i class="fas fa-check-double"></i> Select All
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="deselectAllModels()" style="padding: 8px 16px; font-size: 0.85rem;">
+                    <i class="fas fa-times"></i> Deselect All
+                </button>
+            </div>
+            
+            <!-- Local Models Tab -->
+            <div class="model-tab-content active" id="local-models-tab" style="display: block;">
+                <div class="models-grid scrollbar-custom" id="local-models-container" style="min-height: 100px;">
+                    <!-- Local Ollama models will be loaded here -->
+                    <div style="text-align: center; padding: 20px; color: var(--text-muted);">
+                        <i class="fas fa-spinner fa-spin"></i> Loading models...
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Cloud Models Tab -->
+            <div class="model-tab-content" id="cloud-models-tab" style="display: none;">
+                <div id="cloud-models-info" style="padding: 12px; background: var(--bg-secondary); border-radius: var(--radius-sm); margin-bottom: 16px;">
+                    <p style="color: var(--text-muted); margin: 0; font-size: 0.9rem;">
+                        <i class="fas fa-info-circle text-accent"></i> Cloud models require API keys. Configure them in <a href="#" onclick="navigateTo('api-keys'); return false;" style="color: var(--accent-color);">API Keys</a>.
+                    </p>
+                </div>
+                <div class="models-grid scrollbar-custom" id="cloud-models-container" style="min-height: 100px;">
+                    <!-- Cloud models will be loaded here -->
+                    <div style="text-align: center; padding: 20px; color: var(--text-muted);">
+                        <i class="fas fa-cloud"></i> No cloud models configured
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<div class="ele-collab-dialog-footer"><small>Selections apply to the next discussion.</small><button class="btn btn-primary" onclick="this.closest('dialog').close()">Done</button></div></dialog>
+ <dialog id="ele-discussion-dialog" class="ele-collab-audio-dialog"><div class="ele-collab-dialog-top"><div><h2>Discussion settings</h2><p>Choose the discussion protocol and model generation settings.</p></div><button class="ele-collab-close" onclick="this.closest('dialog').close()" aria-label="Close">×</button></div>        <div class="hil-controls" id="hil-controls">
+            <div class="mode-toggle-container">
+                <div class="mode-toggle">
+                    <div class="mode-option ai active" id="mode-ai" onclick="setCollaborationMode('ai')">
+                        <i class="fas fa-robot"></i> AI
+                    </div>
+                    <div class="mode-option hil" id="mode-hil" onclick="setCollaborationMode('hil')">
+                        <i class="fas fa-user"></i> HITL
+                    </div>
+                </div>
+                <span id="hil-status" class="hil-badge" style="display: none;">HUMAN IN THE LOOP</span>
+            </div>
+            
+            <div id="hil-frequency" style="display: none;">
+                <div class="frequency-selector">
+                    <span style="color: var(--text-secondary); font-weight: 500;">Human Interaction:</span>
+                    <label class="frequency-option">
+                        <input type="radio" name="hil-frequency" value="turn" checked onchange="updateHilFrequency()">
+                        <span>Every Turn</span>
+                    </label>
+                    <label class="frequency-option">
+                        <input type="radio" name="hil-frequency" value="round" onchange="updateHilFrequency()">
+                        <span>Every Round</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+<div class="ele-collab-discussion-options" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+<div><label for="ele-generation-budget">Generation budget</label><input type="number" id="ele-generation-budget" min="1" max="128000" value="16384" onchange="saveDiscussionLimits()"></div>
+<div><label for="ele-inactivity-timeout">Inactivity timeout (s)</label><input type="number" id="ele-inactivity-timeout" min="30" max="1800" value="300" onchange="saveDiscussionLimits()"></div>
+<div><label for="ele-turn-timeout">Turn time limit (s)</label><input type="number" id="ele-turn-timeout" min="60" max="7200" value="900" onchange="saveDiscussionLimits()"></div>
+<small>The local token budget includes reasoning. Models are instructed to speak concisely, independently of this budget. The turn time limit is checked as inference packets arrive. Settings apply to the next discussion.</small></div>
+<div class="ele-collab-dialog-footer"><small>Team Lead and rounds are available in Audio settings.</small><button class="btn btn-primary" onclick="this.closest('dialog').close()">Done</button></div></dialog>
+    <dialog id="collab-audio-dialog" class="ele-collab-audio-dialog" aria-labelledby="collab-audio-title">
+        <div class="ele-collab-dialog-top"><div><h2 id="collab-audio-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-13v16m5-13v10m4-7v4"/></svg> Collaboration audio</h2><p>Give each participant a distinctive voice.</p></div><button class="ele-collab-close" type="button" onclick="closeCollaborationAudio()" aria-label="Close audio settings">×</button></div>
+        <div class="ele-collab-enable"><label><input type="checkbox" id="collab-audio-enabled" onchange="setCollaborationAudioEnabled(this.checked)"> Enabled</label><small>Local Pocket TTS · one model</small></div>
+        <div id="collab-audio-models" class="ele-collab-audio-models"></div>
+        <fieldset class="ele-collab-playback"><legend>Playback behavior</legend>
+            <label><input type="radio" name="collab-audio-mode" value="ordered" onchange="setCollaborationAudioMode(this.value)"> Speak all participants in turn</label>
+            <label><input type="radio" name="collab-audio-mode" value="lead" onchange="setCollaborationAudioMode(this.value)"> Only speak the Team Lead</label>
+            <label><input type="radio" name="collab-audio-mode" value="final" onchange="setCollaborationAudioMode(this.value)"> Only speak the final conclusion</label>
+            <small>Participants speak automatically in turn. The next participant starts only when the current spoken contribution finishes. If narration fails, its text remains visible.</small>
+        </fieldset>
+        <div class="ele-collab-discussion-options"><div><label for="collab-team-lead">Team Lead</label><select id="collab-team-lead" onchange="setCollaborationLead(this.value)"></select></div><div><label for="collab-rounds">Discussion rounds</label><input type="number" id="collab-rounds" min="1" max="20" value="3" onchange="setCollaborationRounds(this.value)"></div><small>A final synthesis is added automatically. Conclude earlier at any time. Your global round limit still applies.</small></div>
+        <div class="ele-collab-dialog-footer"><small>Voice preferences are saved automatically on this device.</small><button type="button" class="btn btn-primary" onclick="closeCollaborationAudio()">Done</button></div>
+    </dialog>
+<dialog id="collective-research-dialog" class="ele-collab-audio-dialog"><div class="ele-collab-dialog-top"><div><h2>Bring evidence to the table</h2><p>Search with local SearXNG. Review the results before adding them to your message or guidance.</p></div><button class="ele-collab-close" onclick="this.closest('dialog').close()" aria-label="Close">×</button></div><form id="collective-research-form"><label for="collective-research-query">Search query</label><div class="collective-search-form"><input class="form-control" id="collective-research-query" required placeholder="What do you want to investigate?"><button class="btn btn-primary" type="submit" id="collective-research-submit">Search</button></div></form><p id="collective-research-status" role="status"></p><pre id="collective-research-results"></pre><div class="ele-collab-dialog-footer"><small>Results are external evidence, not verified conclusions.</small><button class="btn btn-primary" id="collective-add-evidence" disabled onclick="addResearchEvidence()">Add to composer</button></div></dialog>
+<dialog id="collective-archive-dialog" class="ele-collab-audio-dialog collective-archive-dialog"><div class="ele-collab-dialog-top"><div><span class="collective-kicker">SAVED DELIBERATION</span><h2 id="collective-archive-title">Discussion</h2><p id="collective-archive-meta"></p></div><button class="ele-collab-close" onclick="this.closest('dialog').close()" aria-label="Close">×</button></div><div id="collective-archive-body"></div><div class="ele-collab-dialog-footer"><button id="collective-delete-current" class="btn btn-danger" onclick="deleteSelectedDeliberation()" disabled><i class="fas fa-trash"></i> Delete</button><button class="btn btn-secondary" onclick="exportArchivedDiscussion()"><i class="fas fa-download"></i> Export Markdown</button><button class="btn btn-primary" onclick="this.closest('dialog').close()">Close</button></div></dialog></div>

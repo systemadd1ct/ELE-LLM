@@ -1,0 +1,175 @@
+{# Copyright (c) 2026 Michael Trejo | SPDX-License-Identifier: MIT #}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="{{ url_for('static', filename='vendor/marked.js') }}"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELE — Collective Intelligence</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/icons.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css', v='collective-1') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/collective.css', v='3') }}">
+    <style>
+        /* FIX: Prevent GitHub Markdown from forcing a black/white background */
+        .markdown-body {
+            background-color: transparent !important;
+            color: inherit !important;
+            font-family: inherit !important;
+        }
+
+        /* Ensure code blocks in thoughts match your theme */
+        .markdown-body pre,
+        .markdown-body code {
+            background-color: var(--bg-input) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Navigation Badge for NEW items */
+        .nav-badge {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 8px;
+            margin-left: auto;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .nav-badge.new {
+            background: linear-gradient(135deg, #3e9c99 0%, #263345 100%);
+            color: white;
+            animation: pulse-badge 2s infinite;
+        }
+
+        .header-controls {
+            position: relative;
+            z-index: 9999 !important;
+        }
+
+        @keyframes pulse-badge {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* Ensure nav-link has room for badge */
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-link span:first-of-type {
+            flex: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <nav class="sidebar" aria-label="ELE workspace">
+            <button type="button" class="collective-brand" onclick="returnToDeliberation()" aria-label="Return to Collaboration"><span class="collective-mark" aria-hidden="true"><svg viewBox="0 0 44 44" fill="none"><path d="M22 5 38 14v16L22 39 6 30V14L22 5Z" stroke="currentColor" stroke-width="1.6"/><path d="M22 5v17m16-8L22 22 6 14m16 8v17M6 30l16-8 16 8" stroke="currentColor" stroke-width="1.4"/><circle cx="22" cy="22" r="4" fill="currentColor"/></svg></span><div><strong>ELE<span>.</span></strong><small>COLLECTIVE INTELLIGENCE</small></div></button>
+            <button class="collective-new" type="button" onclick="startNewDeliberation()"><i class="fas fa-plus"></i> New deliberation <span>↗</span></button>
+            <a href="#" id="collective-active-deliberation" class="nav-link collective-live" data-page="collaboration" hidden><i class="fas fa-comments"></i><span>Active Deliberation</span><span class="collective-nav-dot"></span></a>
+            <section class="collective-archive"><div class="collective-section-title">DELIBERATIONS <button type="button" onclick="refreshDeliberations()" aria-label="Refresh saved discussions" title="Refresh">↻</button></div><input id="collective-search" type="search" placeholder="Find a discussion…" aria-label="Find a discussion" oninput="renderDeliberations()"><button id="collective-delete-all" class="collective-delete-all" type="button" onclick="deleteDeliberations()" disabled>Delete all saved discussions</button><div id="collective-history" aria-live="polite"><p class="collective-empty">Loading discussions…</p></div></section>
+            <div class="collective-section-title">INFRASTRUCTURE</div><ul class="nav-links collective-tools">
+                <li><a href="#" class="nav-link" data-page="models"><i class="fas fa-microchip"></i><span>Model library</span></a></li>
+                <li><a href="#" class="nav-link" data-page="dashboard"><i class="fas fa-chart-line"></i><span>System resources</span></a></li>
+                <li><a href="#" class="nav-link" data-page="config"><i class="fas fa-sliders-h"></i><span>Configuration</span></a></li>
+                <li><a href="#" class="nav-link" data-page="api-keys"><i class="fas fa-key"></i><span>Providers</span></a></li>
+                <li><a href="#" class="nav-link" data-page="settings"><i class="fas fa-volume-up"></i><span>Voices &amp; diagnostics</span></a></li>
+            </ul><div class="collective-sidebar-foot"><span class="ele-status-dot"></span> Local workspace <small>Independent models. Shared purpose.</small></div>
+        </nav>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="page-title">
+                    <h1>Collaboration</h1>
+                    <p></p>
+                </div>
+
+                {% include "components/resource_monitor.html" %}
+                <div class="header-controls">
+                    <div id="connection-status" class="status-badge">
+                        <i class="fas fa-circle"></i>
+                        <span>Connecting...</span>
+                    </div>
+
+                    <button class="theme-toggle" id="theme-toggle" aria-label="Change appearance" title="Change appearance">
+                        <i class="fas fa-moon"></i>
+                    </button>
+
+                    <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle navigation">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </header>
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <div id="add-persona-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Persona</h3>
+                <button class="close-modal" onclick="closeAddPersonaModal()">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Persona Name</label>
+                <input type="text" id="new-persona-name" class="form-control"
+                    placeholder="e.g., Analyst, Critic, Creative Writer">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Persona Prompt</label>
+                <textarea id="new-persona-prompt" class="form-control" rows="8"
+                    placeholder="Enter the prompt for this persona..."></textarea>
+            </div>
+            <div class="controls" style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-secondary" onclick="closeAddPersonaModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="addNewPersona()">Add Persona</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/safe-markdown.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js', v='collective-2') }}"></script>
+    <script src="{{ url_for('static', filename='js/socket-handlers.js', v='live-turn-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/resource-manager.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/collaboration.js', v='voice-label-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/models.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/config.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/api-keys.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pocket-speech.js', v='voice-balance-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/collective.js', v='4') }}"></script>
+
+    <script>
+        // Hide all pages initially, then show the active one
+        (function () {
+            document.querySelectorAll('.page-content').forEach(el => {
+                el.style.display = 'none';
+            });
+
+            // Default to dashboard or the current active page
+            const activePage = document.querySelector('.page-content.active') || document.getElementById('collaboration-page');
+            if (activePage) {
+                activePage.style.display = 'block';
+                activePage.classList.add('active');
+            }
+        })();
+    </script>
+</body>
+
+</html>

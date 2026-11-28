@@ -1,0 +1,119 @@
+{# Copyright (c) 2026 Michael Trejo | SPDX-License-Identifier: MIT #}
+<div id="models-page" class="page-content">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-microchip"></i> Model Management</h2>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <span id="models-page-running-status" class="status-badge" style="font-size: 0.85rem;">
+                    <i class="fas fa-circle"></i> <span>0 running</span>
+                </span>
+                <button class="btn btn-primary" onclick="refreshModelManagement()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+        
+        <!-- Model Management Tabs -->
+        <div class="model-mgmt-tabs" style="display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">
+            <button class="model-mgmt-tab-btn active" data-mgmt-tab="local" onclick="switchModelMgmtTab('local')">
+                <i class="fas fa-server"></i> Local Models
+                <span id="mgmt-local-count" class="model-count-badge">0</span>
+            </button>
+            <button class="model-mgmt-tab-btn" data-mgmt-tab="pull" onclick="switchModelMgmtTab('pull')">
+                <i class="fas fa-cloud-download-alt"></i> Pull Models
+            </button>
+        </div>
+        
+        <!-- Local Models Tab -->
+        <div class="model-mgmt-tab-content active" id="mgmt-local-tab">
+            <!-- Filters -->
+            <div class="model-filters" style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; align-items: center;">
+                <div class="filter-group">
+                    <label style="font-size: 0.85rem; color: var(--text-muted); margin-right: 8px;">Size:</label>
+                    <select id="filter-size" class="form-control" style="width: auto; padding: 8px 12px; font-size: 0.9rem;" onchange="applyModelFilters()">
+                        <option value="all">All Sizes</option>
+                        <option value="small">&lt; 5 GB</option>
+                        <option value="medium">5-15 GB</option>
+                        <option value="large">&gt; 15 GB</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label style="font-size: 0.85rem; color: var(--text-muted); margin-right: 8px;">Quantization:</label>
+                    <select id="filter-quantization" class="form-control" style="width: auto; padding: 8px 12px; font-size: 0.9rem;" onchange="applyModelFilters()">
+                        <option value="all">All Types</option>
+                        <option value="q4">Q4 (4-bit)</option>
+                        <option value="q5">Q5 (5-bit)</option>
+                        <option value="q6">Q6 (6-bit)</option>
+                        <option value="q8">Q8 (8-bit)</option>
+                        <option value="fp16">FP16</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label style="font-size: 0.85rem; color: var(--text-muted); margin-right: 8px;">Family:</label>
+                    <select id="filter-family" class="form-control" style="width: auto; padding: 8px 12px; font-size: 0.9rem;" onchange="applyModelFilters()">
+                        <option value="all">All Families</option>
+                    </select>
+                </div>
+                <button class="btn btn-secondary" onclick="clearModelFilters()" style="padding: 8px 12px; font-size: 0.9rem;">
+                    <i class="fas fa-times"></i> Clear Filters
+                </button>
+            </div>
+            
+            <!-- Models Table -->
+            <div id="local-models-table-container" style="max-height: 450px; overflow-y: auto;">
+                <table class="models-table" style="width: 100%; border-collapse: collapse;">
+                    <thead style="position: sticky; top: 0; background: var(--bg-card); z-index: 1;">
+                        <tr>
+                            <th style="text-align: left; padding: 12px; border-bottom: 2px solid var(--border-color); color: var(--text-secondary);">Model Name</th>
+                            <th style="text-align: left; padding: 12px; border-bottom: 2px solid var(--border-color); color: var(--text-secondary);">Size</th>
+                            <th style="text-align: left; padding: 12px; border-bottom: 2px solid var(--border-color); color: var(--text-secondary);">Quantization</th>
+                            <th style="text-align: left; padding: 12px; border-bottom: 2px solid var(--border-color); color: var(--text-secondary);">Context</th>
+                            <th style="text-align: center; padding: 12px; border-bottom: 2px solid var(--border-color); color: var(--text-secondary);">Status</th>
+                            <th style="text-align: center; padding: 12px; border-bottom: 2px solid var(--border-color); color: var(--text-secondary);">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="local-models-tbody">
+                        <!-- Models will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="local-models-empty" style="display: none; text-align: center; padding: 40px; color: var(--text-muted);">
+                <i class="fas fa-server" style="font-size: 3rem; margin-bottom: 16px; opacity: 0.5;"></i>
+                <h4>No Local Models Found</h4>
+                <p>Ensure Ollama is running and pull a model from the "Pull Models" tab.</p>
+            </div>
+        </div>
+        
+        <!-- Pull Models Tab -->
+        <div class="model-mgmt-tab-content" id="mgmt-pull-tab" style="display: none;">
+            <div style="max-width: 600px;">
+                <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                    Pull models from the <a href="https://ollama.com/library" target="_blank" style="color: var(--accent-color);">Ollama Library</a>.
+                    Enter the exact model name and tag (e.g., <code style="background: var(--bg-input); padding: 2px 6px; border-radius: 4px;">llama3.2:3b</code>).
+                </p>
+                
+                <div class="form-group">
+                    <label class="form-label">Model Name</label>
+                    <div style="display: flex; gap: 12px;">
+                        <input type="text" id="pull-model-name" class="form-control" placeholder="e.g., llama3.2:3b, gemma3:12b, deepseek-r1:7b" style="flex: 1;">
+                        <button id="pull-model-btn" class="btn btn-primary" onclick="pullModel()">
+                            <i class="fas fa-cloud-download-alt"></i> Pull
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Pull Progress -->
+                <div id="pull-progress-container" style="display: none; margin-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span id="pull-status-text" style="font-weight: 500;">Pulling...</span>
+                        <span id="pull-percent-text" style="color: var(--accent-color);">0%</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div id="pull-progress-bar" class="progress-bar-fill" style="width: 0%;"></div>
+                    </div>
+                    <div id="pull-details" style="margin-top: 8px; font-size: 0.85rem; color: var(--text-muted);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

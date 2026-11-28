@@ -1,0 +1,2 @@
+# Match the ELE Voice export environment exactly.
+pocket-tts==4.0.1

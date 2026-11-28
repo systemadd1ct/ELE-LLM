@@ -1,0 +1,26 @@
+{
+  "max_agents": 5,
+  "debug_mode": false,
+  "debug_log_path": "logs/debug/",
+  "default_temperature": 0.1,
+  "similarity_threshold": 0.7,
+  "auto_advance": true,
+  "auto_advance_delay": 0.0,
+  "advanced_settings": {
+    "max_rounds": 10000,
+    "completion_detection_enabled": true,
+    "completion_markers": [
+      "[CONSENSUS_REACHED]"
+    ]
+  },
+  "api_keys": {
+    "openai": "",
+    "anthropic": "",
+    "google": "",
+    "mistral": "",
+    "groq": "",
+    "openrouter": ""
+  },
+  "cloud_models_enabled": true,
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2"
+}

@@ -1,0 +1,64 @@
+{# Copyright (c) 2026 Michael Trejo | SPDX-License-Identifier: MIT #}
+<div id="dashboard-page" class="page-content">
+    <!-- System overview Card - Full Width -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-chart-bar"></i> System overview</h2>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-microchip"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="cpu-load">—</h3>
+                    <p>CPU Load</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-memory"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="memory-usage">—</h3>
+                    <p id="memory-label">Memory usage</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="gpu-load">—</h3>
+                    <p>GPU utilization</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="uptime">—</h3>
+                    <p>ELE uptime</p>
+                </div>
+            </div>
+        </div>
+        <div class="telemetry-details" aria-label="Memory details"><div><span>Available memory</span><strong id="detail-available">—</strong></div><div><span>Memory pressure</span><strong id="detail-pressure">—</strong></div><div><span>Swap used</span><strong id="detail-swap">—</strong></div></div>
+    </div>
+
+    <section class="card telemetry-card"><div class="telemetry-head"><div><h2>Resource utilization</h2><p>Live CPU, GPU and memory samples · last 2 minutes</p></div><span id="telemetry-status">Waiting for samples</span></div><div id="telemetry-chart" aria-label="CPU, GPU and memory utilization chart"></div><div class="telemetry-legend"><span><i></i> CPU</span><span><i></i> Memory</span><span><i class="gpu-dot"></i> GPU</span></div></section>
+    <section class="card resource-overview"><div><h2>Resource manager</h2><p>Review memory-intensive applications and reclaim resources safely.</p></div><button class="btn btn-primary" type="button" onclick="openResourceManager()">Review applications</button></section>
+    <!-- Recent Activity -->
+    <div class="card" style="margin-top: 20px;">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-history"></i> Recent Activity</h2>
+        </div>
+        <div class="output-content" style="min-height: 200px; max-height: 300px;">
+            <div id="activity-log">
+                <p style="text-align: center; color: var(--text-muted); padding: 40px;">
+                    <i class="fas fa-info-circle"></i> No recent activity
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,210 @@
+{# Copyright (c) 2026 Michael Trejo | SPDX-License-Identifier: MIT #}
+<div id="api-keys-page" class="page-content">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-key"></i> Cloud API Keys</h2>
+            <div id="cloud-status" class="status-badge">
+                <i class="fas fa-circle"></i>
+                <span>Loading...</span>
+            </div>
+        </div>
+        <p style="color: var(--text-secondary); margin-bottom: 24px;">
+            Configure API keys for cloud LLM providers. Cloud models will appear alongside local Ollama models in the collaboration panel.
+            Your API keys are stored locally and never sent to external servers except for their respective providers.
+        </p>
+        
+        <!-- Provider Cards -->
+        <div class="api-keys-grid">
+            
+            <!-- OpenAI -->
+            <div class="api-key-card" data-provider="openai">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                    <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #10a37f, #1a7f5a); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-robot" style="color: white;"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0;">OpenAI</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">GPT-4o, GPT-4, O1, GPT-3.5</p>
+                    </div>
+                    <div id="openai-status" class="api-status" style="margin-left: auto;">
+                        <span class="status-dot" style="width: 10px; height: 10px; border-radius: 50%; background: var(--text-muted); display: inline-block;"></span>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <input type="password" id="openai-key" class="form-control" placeholder="sk-..." style="font-family: monospace;">
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-primary" onclick="saveApiKey('openai')" style="flex: 1; padding: 10px;">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <button class="btn btn-secondary" onclick="testApiKey('openai')" style="padding: 10px;">
+                        <i class="fas fa-plug"></i> Test
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearApiKey('openai')" style="padding: 10px;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Anthropic -->
+            <div class="api-key-card" data-provider="anthropic">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                    <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #d4a574, #b8956a); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-brain" style="color: white;"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0;">Anthropic</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Claude 3.5, Claude 3 Opus/Sonnet</p>
+                    </div>
+                    <div id="anthropic-status" class="api-status" style="margin-left: auto;">
+                        <span class="status-dot" style="width: 10px; height: 10px; border-radius: 50%; background: var(--text-muted); display: inline-block;"></span>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <input type="password" id="anthropic-key" class="form-control" placeholder="sk-ant-..." style="font-family: monospace;">
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-primary" onclick="saveApiKey('anthropic')" style="flex: 1; padding: 10px;">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <button class="btn btn-secondary" onclick="testApiKey('anthropic')" style="padding: 10px;">
+                        <i class="fas fa-plug"></i> Test
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearApiKey('anthropic')" style="padding: 10px;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Google -->
+            <div class="api-key-card" data-provider="google">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                    <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #4285f4, #34a853); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-gem" style="color: white;"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0;">Google</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Gemini 2.0, Gemini 1.5 Pro/Flash</p>
+                    </div>
+                    <div id="google-status" class="api-status" style="margin-left: auto;">
+                        <span class="status-dot" style="width: 10px; height: 10px; border-radius: 50%; background: var(--text-muted); display: inline-block;"></span>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <input type="password" id="google-key" class="form-control" placeholder="AIza..." style="font-family: monospace;">
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-primary" onclick="saveApiKey('google')" style="flex: 1; padding: 10px;">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <button class="btn btn-secondary" onclick="testApiKey('google')" style="padding: 10px;">
+                        <i class="fas fa-plug"></i> Test
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearApiKey('google')" style="padding: 10px;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mistral -->
+            <div class="api-key-card" data-provider="mistral">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                    <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #ff7000, #ff9500); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-wind" style="color: white;"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0;">Mistral AI</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Mistral Large, Mixtral, Codestral</p>
+                    </div>
+                    <div id="mistral-status" class="api-status" style="margin-left: auto;">
+                        <span class="status-dot" style="width: 10px; height: 10px; border-radius: 50%; background: var(--text-muted); display: inline-block;"></span>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <input type="password" id="mistral-key" class="form-control" placeholder="..." style="font-family: monospace;">
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-primary" onclick="saveApiKey('mistral')" style="flex: 1; padding: 10px;">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <button class="btn btn-secondary" onclick="testApiKey('mistral')" style="padding: 10px;">
+                        <i class="fas fa-plug"></i> Test
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearApiKey('mistral')" style="padding: 10px;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Groq -->
+            <div class="api-key-card" data-provider="groq">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                    <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #f55036, #ff8c00); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-bolt" style="color: white;"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0;">Groq</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Llama 3.3, Mixtral (Ultra-fast)</p>
+                    </div>
+                    <div id="groq-status" class="api-status" style="margin-left: auto;">
+                        <span class="status-dot" style="width: 10px; height: 10px; border-radius: 50%; background: var(--text-muted); display: inline-block;"></span>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <input type="password" id="groq-key" class="form-control" placeholder="gsk_..." style="font-family: monospace;">
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-primary" onclick="saveApiKey('groq')" style="flex: 1; padding: 10px;">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <button class="btn btn-secondary" onclick="testApiKey('groq')" style="padding: 10px;">
+                        <i class="fas fa-plug"></i> Test
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearApiKey('groq')" style="padding: 10px;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+
+
+        <!-- OpenRouter -->
+        <div class="api-key-card" data-provider="openrouter" style="margin-top: 20px;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #7B3FE4, #5B2E9E); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-route" style="color: white;"></i>
+                </div>
+                <div>
+                    <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0;">OpenRouter</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">300+ models (Claude, GPT, Gemini, Llama)</p>
+                </div>
+                <div id="openrouter-status" class="api-status" style="margin-left: auto;">
+                    <span class="status-dot" style="width: 10px; height: 10px; border-radius: 50%; background: var(--text-muted); display: inline-block;"></span>
+                </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 12px;">
+                <input type="password" id="openrouter-key" class="form-control" placeholder="sk-or-v1-..." style="font-family: monospace;">
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn btn-primary" onclick="saveApiKey('openrouter')" style="flex: 1; padding: 10px;">
+                    <i class="fas fa-save"></i> Save
+                </button>
+                <button class="btn btn-secondary" onclick="testApiKey('openrouter')" style="padding: 10px;">
+                    <i class="fas fa-plug"></i> Test
+                </button>
+                <button class="btn btn-secondary" onclick="clearApiKey('openrouter')" style="padding: 10px;">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+        
+        </div><!-- /api-keys-grid -->
+        <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+            <h3 style="margin-bottom: 12px;"><i class="fas fa-info-circle text-accent"></i> How Cloud Models Work</h3>
+            <ul style="color: var(--text-secondary); line-height: 1.8; padding-left: 20px;">
+                <li>Cloud models appear in the <strong>Collaboration</strong> panel alongside local Ollama models</li>
+                <li>You can mix local and cloud models in the same collaboration</li>
+                <li>Cloud models are indicated with a <span style="color: var(--accent-color);">☁️</span> icon</li>
+            </ul>
+        </div>
+    </div>
+</div>

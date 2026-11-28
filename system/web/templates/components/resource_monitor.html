@@ -1,0 +1,21 @@
+{# Copyright (c) 2026 Michael Trejo | SPDX-License-Identifier: MIT #}
+<section class="mini-resource" aria-label="Live system resources">
+  <div class="mini-resource-heading"><div><strong class="mini-resource-label">System resources</strong><span id="mini-status" role="status">Waiting for data</span></div><button type="button" class="mini-resource-action" title="Manage resources" aria-label="Manage resources" onclick="openResourceManager()"><span aria-hidden="true">↗</span></button></div>
+  <div class="mini-resource-body">
+    <div class="mini-metrics">
+      <div class="mini-metric"><span><i class="mini-dot cpu-dot"></i> CPU</span><strong id="mini-cpu">—</strong></div>
+      <div class="mini-metric"><span><i class="mini-dot mem-dot"></i> <span id="mini-memory-label" style="display:inline">Memory</span></span><strong id="mini-memory">—</strong></div>
+      <div class="mini-metric"><span><i class="mini-dot gpu-dot"></i> GPU</span><strong id="mini-gpu" title="GPU device utilization, when supported">—</strong></div>
+      <div class="mini-metric"><span>Uptime</span><strong id="mini-uptime">—</strong></div>
+    </div>
+    <div class="mini-chart-wrap"><div id="mini-chart" aria-label="Live CPU, GPU and memory chart"></div><div class="mini-chart-caption"><span>2 min ago</span><span>Now</span></div></div>
+  </div>
+
+</section>
+<dialog id="resource-dialog" class="resource-dialog">
+  <header><div><h2>Resource manager</h2><p>Review processes by memory use. Only selected optional Mac apps can be stopped.</p></div><button type="button" class="btn btn-secondary" onclick="document.getElementById('resource-dialog').close()" aria-label="Close">Close</button></header>
+  <div class="resource-notice">Save your work before stopping an app. ELE never force-kills processes or stops system services. Protected and unidentified processes are read-only.</div>
+  <div class="resource-tools"><button class="btn btn-secondary" type="button" onclick="refreshResources()">Refresh</button><label><input type="checkbox" id="resource-optional" onchange="renderResources()" checked> Optional apps only</label><span id="resource-status" role="status"></span></div>
+  <div class="resource-table-wrap"><table class="resource-table"><thead><tr><th>Process</th><th>Memory (RSS)</th><th>CPU</th><th>Action</th></tr></thead><tbody id="resource-rows"></tbody></table></div>
+  <div id="resource-confirm" hidden><p id="resource-confirm-text"></p><div><button class="btn btn-secondary" type="button" onclick="cancelResourceApproval()">Cancel</button><button class="btn resource-danger" type="button" id="resource-approve">Request termination</button></div></div>
+</dialog>

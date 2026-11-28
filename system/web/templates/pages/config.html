@@ -1,0 +1,189 @@
+{# Copyright (c) 2026 Michael Trejo | SPDX-License-Identifier: MIT #}
+<div id="config-page" class="page-content">
+    <div class="tab-navigation">
+        <button class="tab-btn active" data-tab="general">General</button>
+        <button class="tab-btn" data-tab="prompts">Collaboration prompts</button>
+        <button class="tab-btn" data-tab="advanced">Advanced</button>
+        <!-- <button class="tab-btn" data-tab="api">API Settings</button> -->
+        <!-- <button class="tab-btn" data-tab="performance">Performance</button> -->
+    </div>
+
+    <div id="general-tab" class="tab-content active">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title"><i class="fas fa-cog"></i> General Configuration</h2>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Max Models per Session</label>
+                <input type="range" id="max-models" class="form-control" min="1" max="10" value="5">
+                <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+                    <span>1</span>
+                    <span id="max-models-value">5</span>
+                    <span>10</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="prompts-tab" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title"><i class="fas fa-terminal"></i> Collaboration System Prompt</h2>
+                <div class="loading" id="prompt-loading" style="display: none;">
+                    <span>Loading</span>
+                    <div class="loading-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Default Collaboration System Prompt</label>
+                <textarea id="system-prompt" class="form-control" rows="12"
+                    placeholder="Loading system prompt..."></textarea>
+            </div>
+
+            <div class="controls" style="display: flex; gap: 12px; margin-top: 24px;">
+                <button class="btn btn-primary" onclick="saveSystemPrompt()">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                <button class="btn btn-secondary" onclick="resetToDefault()">
+                    <i class="fas fa-redo"></i> Reset to Default
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="advanced-tab" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title"><i class="fas fa-sliders-h"></i> Advanced Settings</h2>
+                <button class="btn btn-primary" onclick="saveAdvancedSettings()">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 24px;">
+                Configure safety nets and completion detection for collaborations.
+                ELE MINIMAL provides only shared memory - these are the only controls.
+            </p>
+
+            <div class="settings-grid"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px;">
+
+                <!-- Max Rounds -->
+                <div class="setting-card"
+                    style="background: var(--bg-secondary); border-radius: var(--radius-sm); padding: 20px; border: 1px solid var(--border-color);">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                        <div
+                            style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-sync-alt" style="color: white;"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0;">Max Rounds</h3>
+                            <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Safety limit for
+                                collaboration rounds</p>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="max-rounds-input"
+                            style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 8px; display: block;">Maximum
+                            rounds before stopping (1-1000):</label>
+                        <input type="number" id="max-rounds-input" class="form-control" min="1" max="1000" value="100"
+                            style="width: 100%;">
+                    </div>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">
+                        One round = each agent speaks once. Higher values allow longer collaborations.
+                    </p>
+                </div>
+
+                <!-- Completion Detection Toggle -->
+                <div class="setting-card"
+                    style="background: var(--bg-secondary); border-radius: var(--radius-sm); padding: 20px; border: 1px solid var(--border-color);">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                        <div
+                            style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--success-color), #059669); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-flag-checkered" style="color: white;"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0;">Completion Detection</h3>
+                            <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Auto-stop when markers
+                                detected</p>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label class="toggle-switch"
+                            style="display: flex; align-items: center; gap: 12px; cursor: pointer;">
+                            <input type="checkbox" id="completion-detection-toggle" checked
+                                style="width: 20px; height: 20px;">
+                            <span id="completion-toggle-label" style="color: var(--text-primary);">Enabled</span>
+                        </label>
+                    </div>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">
+                        When enabled, collaboration stops if agents use markers like [DONE] or [FINAL_ANSWER].
+                    </p>
+                </div>
+
+                <!-- Completion Markers -->
+                <div class="setting-card"
+                    style="background: var(--bg-secondary); border-radius: var(--radius-sm); padding: 20px; border: 1px solid var(--border-color); grid-column: span 2;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                        <div
+                            style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--accent-color), #0891b2); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-tags" style="color: white;"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.1rem; font-weight: 600; margin: 0;">Completion Markers</h3>
+                            <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Markers that trigger
+                                collaboration stop</p>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="completion-markers-input"
+                            style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 8px; display: block;">
+                            Markers (comma-separated):
+                        </label>
+                        <input type="text" id="completion-markers-input" class="form-control"
+                            value="[DONE], [TASK_COMPLETE], [FINAL_ANSWER], [CONSENSUS_REACHED]"
+                            style="width: 100%; font-family: monospace;">
+                    </div>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">
+                        When any agent's response contains these markers, the collaboration will stop (if detection is
+                        enabled).
+                        Include brackets in markers. Case-insensitive matching.
+                    </p>
+                </div>
+            </div>
+
+            <div
+                style="margin-top: 24px; padding: 16px; background: rgba(98, 216, 206, 0.1); border-radius: var(--radius-sm); border: 1px solid rgba(98, 216, 206, 0.2);">
+                <h4 style="margin: 0 0 8px 0; color: var(--primary-color);"><i class="fas fa-info-circle"></i> ELE
+                    Minimal Philosophy</h4>
+                <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">
+                    ELE provides <strong>only shared memory</strong> for agents. No conversation control, no prompt
+                    manipulation.
+                    Agents receive: system_prompt.json content + user query + relevant memory from ChromaDB.
+                    Let capable LLMs collaborate freely with minimal intervention.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="api-tab" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title"><i class="fas fa-key"></i> API Settings</h2>
+            </div>
+            <!-- API settings content -->
+        </div>
+    </div>
+
+    <div id="performance-tab" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title"><i class="fas fa-tachometer-alt"></i> Performance Settings</h2>
+            </div>
+            <!-- Performance settings content -->
+        </div>
+    </div>
+</div>
