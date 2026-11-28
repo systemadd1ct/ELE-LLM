@@ -121,13 +121,60 @@ POCKET_DIR="services/pocket"
 POCKET_VENV="$POCKET_DIR/venv"
 POCKET_PID=""
 mkdir -p logs
-# Never terminate an unrelated process on an occupied port.
+# Reclaim the dedicated Pocket port from stale listeners before starting.
 export ELE_LLM_POCKET_PORT=1236
 export POCKET_TTS_PORT="$ELE_LLM_POCKET_PORT"
-if lsof -nP -iTCP:"$ELE_LLM_POCKET_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
-    echo "ERROR: Pocket port 1236 is occupied. Stop its service manually before launching ELE."
+if ! command -v lsof >/dev/null; then
+    echo "ERROR: lsof is required to check Pocket port ownership."
     exit 1
 fi
+# Always restart the dedicated Pocket service so it runs this installation's code.
+# Only signal listeners owned by the current user; never use sudo.
+pocket_listeners() {
+    lsof -nP -t -iTCP:"$ELE_LLM_POCKET_PORT" -sTCP:LISTEN 2>/dev/null | sort -u
+}
+reclaim_pocket_port() {
+    local pids pid owner attempt signal
+    pids="$(pocket_listeners)"
+    [ -n "$pids" ] || return 0
+    echo "Reclaiming Pocket TTS port $ELE_LLM_POCKET_PORT..."
+    for signal in TERM KILL; do
+        pids="$(pocket_listeners)"
+        [ -n "$pids" ] || return 0
+        # Validate every listener before signaling any of them.
+        for pid in $pids; do
+            case "$pid" in ''|*[!0-9]*) echo "ERROR: Invalid listener PID"; return 1 ;; esac
+            if [ "$pid" -le 1 ] || [ "$pid" -eq "$$" ]; then
+                echo "ERROR: Refusing to terminate protected PID $pid"
+                return 1
+            fi
+            owner="$(ps -p "$pid" -o uid= 2>/dev/null | tr -d '[:space:]')"
+            if [ "$owner" != "$(id -u)" ]; then
+                echo "ERROR: Pocket listener PID $pid is not owned by this user (or has exited)."
+                return 1
+            fi
+        done
+        for pid in $pids; do
+            # Recheck that this PID still owns the listening socket.
+            if pocket_listeners | grep -Fxq "$pid"; then
+                owner="$(ps -p "$pid" -o uid= 2>/dev/null | tr -d '[:space:]')"
+                if [ "$owner" != "$(id -u)" ]; then return 1; fi
+                echo "Stopping Pocket port listener PID $pid ($signal)"
+                kill -s "$signal" "$pid" 2>/dev/null || true
+            fi
+        done
+        for ((attempt=0;attempt<10;attempt++)); do
+            if [ -z "$(pocket_listeners)" ]; then
+                echo "Pocket port $ELE_LLM_POCKET_PORT released."
+                return 0
+            fi
+            sleep 1
+        done
+    done
+    echo "ERROR: Pocket port $ELE_LLM_POCKET_PORT remains occupied; refusing to start a duplicate service."
+    return 1
+}
+reclaim_pocket_port || exit 1
 echo "ELE LLM Pocket port: $ELE_LLM_POCKET_PORT"
 pocket_health() { curl --noproxy '*' -fsS --max-time 2 "http://127.0.0.1:$ELE_LLM_POCKET_PORT/health" 2>/dev/null || true; }
 health=""
@@ -135,6 +182,7 @@ if [ ! -x "$POCKET_VENV/bin/python" ]; then
     python3.11 -m venv "$POCKET_VENV"
 fi
 if "$POCKET_VENV/bin/python" -m pip install -r "$POCKET_DIR/requirements.txt"; then
+    reclaim_pocket_port || exit 1
     "$POCKET_VENV/bin/python" "$POCKET_DIR/server.py" > logs/pocket.log 2>&1 &
     POCKET_PID=$!
     trap 'if [ -n "$POCKET_PID" ]; then kill "$POCKET_PID" 2>/dev/null || true; fi' EXIT
