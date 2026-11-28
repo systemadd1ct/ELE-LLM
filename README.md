@@ -21,6 +21,9 @@ bash launcher.sh
 
 For a ZIP download, extract it and run the last command from the extracted directory. On macOS you can also use `Start ELE.command`. The launcher creates isolated Python environments, installs dependencies, checks Ollama, and starts the local dashboard. Open the URL printed in the terminal (usually `http://localhost:5007`). Press Ctrl+C to stop.
 
+*Your browser will open before all ELE components start (Page Cannot Be Displayed). 
+Wait for all services to start in terminal. Refresh your browser. Have fun!
+
 ## Usage
 
 Choose your models and settings in the dashboard. Web search uses the bundled SearXNG service, started on demand with a generated secret. Local speech uses Pocket TTS; custom voices can be added by the user. Cloud inference and web searches transmit relevant input to external services. Do not submit confidential information to those services unless appropriate.
