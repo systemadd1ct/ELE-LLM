@@ -1,5 +1,7 @@
 # ELE-LLM
 
+![ELE-LLM Interface](ele-llm.png)
+
 ELE (Event Logic Engine) is a local-first, multi-LLM collaboration platform. Use it to chat with models, coordinate multi-agent deliberations, retain memory, search the web, and listen to responses with local Pocket TTS.
 
 ## Requirements
